@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What It's Like to Be an AI — An AI Art Gallery</title>
+<link rel="stylesheet" href="style.css?v=5" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+
+<!-- Loading / entrance -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="kicker">The Gallery Is Opening</div>
+    <h1 class="loader-title">What It's Like<br/>to Be an AI</h1>
+    <div class="bar"><span id="bar-fill"></span></div>
+    <button id="enter" disabled>Loading the collection…</button>
+    <p class="hint">Use <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to move through the exhibition · <kbd>Z</kbd> to view a work up close · <kbd>F</kbd> fullscreen</p>
+  </div>
+</div>
+
+<!-- Title slide -->
+<section class="overlay title-card" data-kind="title">
+  <div class="kicker" id="t-kicker"></div>
+  <h1 id="t-title"></h1>
+  <div class="rule"><span></span><i>✦</i><span></span></div>
+  <h2 id="t-sub"></h2>
+  <div class="t-foot">Eight models · Eleven works · Two prompts and one question</div>
+</section>
+
+<!-- Placard (concept, prompts, artworks) -->
+<aside class="overlay placard" id="placard">
+  <div class="pl-gallery" id="pl-gallery"></div>
+  <h2 class="pl-model" id="pl-model"></h2>
+  <div class="pl-title" id="pl-title"></div>
+  <div class="pl-rule"></div>
+  <div class="pl-body" id="pl-body"></div>
+  <details class="pl-prompts" id="pl-prompts">
+    <summary>Prompts given to the artist</summary>
+    <div id="pl-prompt-list"></div>
+  </details>
+</aside>
+
+<!-- HUD -->
+<nav id="hud">
+  <button id="prev" aria-label="Previous">‹</button>
+  <div id="hud-center">
+    <div id="hud-label"></div>
+    <div id="dots"></div>
+  </div>
+  <button id="next" aria-label="Next">›</button>
+</nav>
+<button id="zoom-btn" title="View up close (Z)">⤢ View work</button>
+
+<script>
+// Failsafe: surface module/runtime errors and offer a cache-busting reload so a stale
+// cached file can never leave the user stuck on "Loading..." with no explanation.
+(function () {
+  var shown = false;
+  function panel(msg) {
+    if (shown) return; shown = true;
+    var el = document.getElementById('loader'); if (!el) return;
+    var box = document.createElement('div'); box.className = 'load-error';
+    box.innerHTML = '<div class="le-title">The exhibition could not start</div>' +
+      '<div class="le-msg"></div>' +
+      '<button id="le-reload">Reload (clear cache)</button>' +
+      '<div class="le-hint">If this keeps happening, press Ctrl+Shift+R (Cmd+Shift+R on Mac).</div>';
+    box.querySelector('.le-msg').textContent = msg || '';
+    var inner = el.querySelector('.loader-inner') || el; inner.appendChild(box);
+    document.getElementById('le-reload').onclick = function () {
+      location.replace(location.pathname + '?cb=' + Date.now());
+    };
+  }
+  window.addEventListener('error', function (e) {
+    var m = (e && e.message) ? e.message : 'A script failed to load.';
+    if (e && e.target && e.target.src) m = 'Failed to load ' + e.target.src;
+    panel(m);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    panel((e && e.reason && e.reason.message) ? e.reason.message : 'A resource failed to load.');
+  });
+  // Watchdog: if the gallery has not initialised in 18s and no error surfaced, assume a
+  // stale cache and offer the clean reload.
+  setTimeout(function () { if (!window.__GALLERY_OK) panel('Loading timed out \u2014 a cached file may be out of date.'); }, 18000);
+})();
+</script>
+<script type="module" src="main.js?v=5"></script>
+</body>
+</html>
